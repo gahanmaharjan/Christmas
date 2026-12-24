@@ -1,31 +1,23 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
-import {Pause, PenLine, Play, RotateCcw, Volume2, VolumeX} from 'lucide-react';
+import {Pause, Play, RotateCcw, Volume2, VolumeX} from 'lucide-react';
 import {ChristmasTree} from './components/ChristmasTree';
 import {FinalWishModal} from './components/FinalWishModal';
 import {MessageCard} from './components/MessageCard';
-import {PersonalizeDrawer} from './components/PersonalizeDrawer';
 import {SnowCanvas, type SparkleBurst} from './components/SnowCanvas';
-import {
-  clearSavedConfig,
-  DEFAULT_CONFIG,
-  type GreetingConfig,
-  loadConfig,
-  saveConfig,
-} from './data/messages';
+import {DEFAULT_CONFIG} from './data/messages';
 import {playFinaleChime, playNoteChime, playSparkleTap} from './utils/chimes';
 import {christmasSong} from './utils/christmasSong';
 
 const BACKDROP_IMAGE = '/src/assets/images/snowy_night_clearing_1798043152862.jpg';
 
 export default function App() {
-  const [config, setConfig] = useState<GreetingConfig>(() => loadConfig());
+  const config = DEFAULT_CONFIG;
   const [backdropFailed, setBackdropFailed] = useState(false);
 
   const [unlockedIds, setUnlockedIds] = useState<number[]>([]);
   const [activeNoteIndex, setActiveNoteIndex] = useState<number | null>(null);
   const [isFinale, setIsFinale] = useState(false);
   const [showFinalModal, setShowFinalModal] = useState(false);
-  const [showPersonalize, setShowPersonalize] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [isSongPlaying, setIsSongPlaying] = useState(false);
   const [burst, setBurst] = useState<SparkleBurst | null>(null);
@@ -107,8 +99,6 @@ export default function App() {
 
   const handleTreeClick = useCallback(
     (x: number, y: number) => {
-      if (showPersonalize) return;
-
       // If finale is already lit, clicking the tree triggers sparkles & reopens the final wish
       if (isFinale) {
         triggerBurst(x, y, 32, 'star');
@@ -126,20 +116,18 @@ export default function App() {
 
       openNoteAt(nextIndex, x, y);
     },
-    [config.notes, isFinale, launchFinale, openNoteAt, showPersonalize, soundEnabled, triggerBurst, unlockedIds],
+    [config.notes, isFinale, launchFinale, openNoteAt, soundEnabled, triggerBurst, unlockedIds],
   );
 
   const handleOrnamentClick = useCallback(
     (index: number, x: number, y: number) => {
-      if (showPersonalize) return;
       openNoteAt(index, x, y);
     },
-    [openNoteAt, showPersonalize],
+    [openNoteAt],
   );
 
   const handleStarClick = useCallback(
     (x: number, y: number) => {
-      if (showPersonalize) return;
       const allFound = unlockedIds.length >= config.notes.length;
       if (isFinale || allFound) {
         launchFinale(x, y);
@@ -151,7 +139,7 @@ export default function App() {
         if (nextIndex !== -1) openNoteAt(nextIndex, x, y);
       }
     },
-    [config.notes, isFinale, launchFinale, openNoteAt, soundEnabled, showPersonalize, triggerBurst, unlockedIds],
+    [config.notes, isFinale, launchFinale, openNoteAt, soundEnabled, triggerBurst, unlockedIds],
   );
 
   const handleCardNext = useCallback(() => {
@@ -177,16 +165,6 @@ export default function App() {
     triggerBurst(window.innerWidth / 2, window.innerHeight * 0.45, 22, 'ice');
     playSparkleTap(soundEnabled);
   }, [soundEnabled, triggerBurst]);
-
-  const handleSaveConfig = useCallback((next: GreetingConfig) => {
-    setConfig(next);
-    saveConfig(next);
-  }, []);
-
-  const handleResetConfig = useCallback(() => {
-    setConfig(DEFAULT_CONFIG);
-    clearSavedConfig();
-  }, []);
 
   const unlockedCount = unlockedIds.length;
   const totalNotes = config.notes.length;
@@ -235,11 +213,7 @@ export default function App() {
 
       {/* Layer 2: Discreet Top Bar with Play/Pause Christmas Song control at the very top */}
       <header className="relative z-20 mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4 px-5 py-4 sm:gap-8 sm:px-10 sm:py-5">
-        <span className="hidden truncate whitespace-nowrap text-sm font-medium tracking-wide text-amber-100/85 md:block">
-          {config.recipientName ? `For ${config.recipientName}` : 'Winter Keepsake'}
-        </span>
-
-        {/* Center/Left Play-Pause Christmas Song control */}
+        {/* Play-Pause Christmas Song control */}
         <button
           type="button"
           onClick={handleToggleSong}
@@ -272,15 +246,6 @@ export default function App() {
               <span className="hidden sm:inline">Replay</span>
             </button>
           )}
-
-          <button
-            type="button"
-            onClick={() => setShowPersonalize(true)}
-            className="flex h-10 cursor-pointer items-center gap-1.5 whitespace-nowrap text-amber-100/75 transition-colors duration-200 hover:text-amber-50 focus-visible:outline-2 focus-visible:outline-amber-200/70"
-          >
-            <PenLine className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Personalize</span>
-          </button>
 
           <button
             type="button"
@@ -411,20 +376,6 @@ export default function App() {
           config={config}
           onAdmireTree={() => setShowFinalModal(false)}
           onReplay={handleReplay}
-          onPersonalize={() => {
-            setShowFinalModal(false);
-            setShowPersonalize(true);
-          }}
-        />
-      )}
-
-      {/* Layer 6: Personalize Drawer */}
-      {showPersonalize && (
-        <PersonalizeDrawer
-          config={config}
-          onSave={handleSaveConfig}
-          onReset={handleResetConfig}
-          onClose={() => setShowPersonalize(false)}
         />
       )}
     </div>

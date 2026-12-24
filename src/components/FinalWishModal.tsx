@@ -1,19 +1,17 @@
 import {useEffect} from 'react';
-import {PenLine, RotateCcw, X} from 'lucide-react';
+import {RotateCcw, X} from 'lucide-react';
 import type {GreetingConfig} from '../data/messages';
 
 interface FinalWishModalProps {
   config: GreetingConfig;
   onAdmireTree: () => void;
   onReplay: () => void;
-  onPersonalize: () => void;
 }
 
 export function FinalWishModal({
   config,
   onAdmireTree,
   onReplay,
-  onPersonalize,
 }: FinalWishModalProps) {
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -64,14 +62,6 @@ export function FinalWishModal({
 
         <p className="mb-3 text-xs tracking-wide text-amber-200/80">
           {config.finalWish.eyebrow}
-          {config.recipientName ? (
-            <>
-              <span aria-hidden="true" className="mx-2 text-amber-200/40">
-                ·
-              </span>
-              <span>For {config.recipientName}</span>
-            </>
-          ) : null}
         </p>
 
         <h2
@@ -110,15 +100,6 @@ export function FinalWishModal({
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Replay</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onPersonalize}
-            className="flex h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-white/15 px-5 text-sm font-medium text-[#e9edf5]/90 transition-colors duration-200 hover:border-amber-200/40 hover:text-white focus-visible:outline-2 focus-visible:outline-amber-200/70"
-          >
-            <PenLine className="h-3.5 w-3.5" />
-            <span>Personalize</span>
           </button>
         </div>
       </article>
