@@ -1,0 +1,6 @@
+{
+  "name": "A Quiet Christmas Wish",
+  "description": "An interactive snowy Christmas night keepsake where every click on the glowing tree reveals a heartfelt message and lights up a final holiday wish.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
